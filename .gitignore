@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pt
+*.npz
+*.mp4
+*.log
+*.pkl
+*.jsonl
+*.bak*
+*.rollback*
+*.pre_*
+*.tmp*
+.venv/
+sim_run/
+recon_report.txt

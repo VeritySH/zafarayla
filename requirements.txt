@@ -1,0 +1,6 @@
+# Python 3.14 tested. Install the CUDA build of torch per pytorch.org for your driver.
+# System packages: python3-tk, gpu-screen-recorder, obs-vkcapture (Vulkan layer).
+numpy
+opencv-python
+evdev
+torch
