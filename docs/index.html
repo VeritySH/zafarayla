@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zafarayla — NieR:Automata Reflex Agent for Linux</title>
+  <meta name="description" content="Zafarayla is a hand-built reflex agent that learns to play NieR:Automata on Linux. Features zero-copy Vulkan vision, shared human-machine control, online self-imitation learning, and a kernel-level kill switch. Author: VeritySH." />
+  <meta name="keywords" content="Zafarayla, NieR Automata AI, NieR Automata bot, reflex agent, game-playing agent, Linux game AI, self-imitation learning, shared control, proton wine, vulkan capture, VeritySH" />
+  <meta property="og:title" content="Zafarayla — NieR:Automata Reflex Agent for Linux" />
+  <meta property="og:description" content="A hand-built reflex agent that learns NieR:Automata on Linux with zero-copy Vulkan vision, shared human-machine control, and online self-imitation learning." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://veritysh.github.io/zafarayla/" />
+  <style>
+    :root {
+      --bg: #0e0e10;
+      --panel: #16161a;
+      --border: #2a2a30;
+      --text: #e6e4dc;
+      --muted: #9a988f;
+      --accent: #d1c5a8;
+      --accent-dim: #8f866f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 5rem;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2rem;
+      margin-bottom: 3rem;
+    }
+    .eyebrow {
+      color: var(--accent-dim);
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      line-height: 1.15;
+      font-weight: 600;
+      color: #f2efe6;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 720px;
+      margin: 0 0 1.5rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.65rem 1.1rem;
+      border: 1px solid var(--accent-dim);
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--accent);
+      color: #111;
+    }
+    h2 {
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 2.5rem 0 1rem;
+      font-weight: 500;
+    }
+    ul {
+      padding-left: 1.2rem;
+      margin: 0 0 1.5rem;
+    }
+    li {
+      margin-bottom: 0.65rem;
+      color: var(--text);
+    }
+    li strong {
+      color: #fff;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 1.1rem 1.2rem;
+    }
+    .card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 0.9rem;
+      color: #f2efe6;
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    pre {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      color: #cfcdc4;
+    }
+    footer {
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">VeritySH / Research Prototype</div>
+      <h1>Zafarayla — NieR:Automata Reflex Agent for Linux</h1>
+      <p class="lead">
+        A hand-built reflex agent that learns to play NieR:Automata on Linux — featuring zero-copy Vulkan vision, shared human/machine control, online self-imitation learning, and a kernel-level kill switch.
+      </p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/VeritySH/zafarayla">View Source on GitHub</a>
+        <a class="btn" href="https://github.com/VeritySH/zafarayla#readme">Read Full README</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>What it is</h2>
+      <ul>
+        <li><strong>Zero-copy vision</strong> — frames arrive through the obs-vkcapture Vulkan layer as a mapped dmabuf; no screen scraping, no encode round-trip.</li>
+        <li><strong>Reflex brain</strong> — 4-frame stacked CNN with 14 intent channels plus hazard and value heads, running a 60 Hz control loop.</li>
+        <li><strong>Shared control</strong> — a dedicated input owner arbitrates human vs machine per channel; grab WASD any time, the agent keeps dodge authority and records your corrections as protected teaching data.</li>
+        <li><strong>Online learning</strong> — each generation: play 90 s, filter self-play by future reward, merge teaching at higher weight, retrain, validate, commit.</li>
+        <li><strong>Kernel-level kill switch</strong> — SEVER unloads the input module, destroying the virtual input device even if userspace is wedged.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Architecture</h2>
+      <pre>NieR:Automata (Proton/Wine)
+    | obs-vkcapture Vulkan layer (dmabuf, zero-copy)
+    v
+feed.py ----> orchestrator_v7.py (brain, 60 Hz, calibration, trainer)
+        | 4-frame CNN: 14 intents + hazard + value heads
+        | self-play -> filtered replay pool -> retrain
+        v
+input_box.py (separate process: stdlib + numpy + evdev)
+        | per-channel human/machine arbitration
+        | replies with post-arbitration applied labels
+        v
+uinput virtual keyboard ----> game
+SEVER: rmmod uinput -> synthetic input destroyed at kernel level</pre>
+    </section>
+
+    <section>
+      <h2>Components</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>orchestrator_v7.py</h3>
+          <p>Brain, calibration, generation loop, replay filters, trainer.</p>
+        </div>
+        <div class="card">
+          <h3>input_box.py</h3>
+          <p>Sole output owner; per-channel arbitration; applied-label feedback.</p>
+        </div>
+        <div class="card">
+          <h3>feed.py</h3>
+          <p>Zero-copy frame feed via obs-vkcapture dmabuf mmap.</p>
+        </div>
+        <div class="card">
+          <h3>state.py</h3>
+          <p>Fail-soft game-state reader (HP / EXP / funds via /proc, read-only).</p>
+        </div>
+        <div class="card">
+          <h3>yorha_gui.py</h3>
+          <p>YoRHa terminal: start / sever / resume, live log, recording.</p>
+        </div>
+        <div class="card">
+          <h3>stable_play.py</h3>
+          <p>Pixel-HP fallback play loop with no memory reads.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>FAQ</h2>
+      <div class="card" style="margin-bottom: 1rem;">
+        <h3>What is a reflex agent in games?</h3>
+        <p>A reflex agent maps perceptual input directly to actions without long-term planning. Zafarayla uses a 4-frame stacked CNN at 60 Hz to map Vulkan frames to 14 intent channels.</p>
+      </div>
+      <div class="card" style="margin-bottom: 1rem;">
+        <h3>Can an AI play NieR:Automata on Linux?</h3>
+        <p>Yes. Zafarayla captures frames through obs-vkcapture and sends synthetic input via uinput, trained with online self-imitation learning.</p>
+      </div>
+      <div class="card">
+        <h3>Does it work with Proton/Wine?</h3>
+        <p>Yes. The game runs under Proton/Wine with the Vulkan capture layer enabled.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Requirements & Scope</h2>
+      <ul>
+        <li>Linux with loadable <code>uinput</code> module; sudo rights</li>
+        <li>Python 3.14 + numpy, opencv-python, evdev, torch (CUDA), python3-tk</li>
+        <li>NVIDIA GPU (6 GB class tested); KDE Plasma on Wayland</li>
+        <li>Single-player, offline use only. Game memory is read, never written.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p><strong>License:</strong> GNU Affero General Public License v3.0 only (AGPL-3.0-only), with additional attribution terms under section 7. Copyright (C) 2026 VeritySH.</p>
+      <p>NieR:Automata is a trademark of Square Enix / PlatinumGames. This is an unofficial fan research project with no affiliation.</p>
+    </footer>
+  </main>
+</body>
+</html>
